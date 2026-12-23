@@ -16,6 +16,7 @@ const API = 'https://aurafarm-production-1691.up.railway.app';
 // Nominatim returns full province names, our DB uses these keys
 const PROVINCE_MAP: Record<string, string> = {
     'Punjab': 'Punjab',
+    'Islamabad Capital Territory': 'Punjab',
     'Sindh': 'Sindh',
     'Balochistan': 'Balochistan',
     'Khyber Pakhtunkhwa': 'KPK',
@@ -56,10 +57,13 @@ export default function AddPlotScreen({ navigate }: Props) {
             const data = await res.json();
 
             const rawProvince = data.address?.state || '';
-            const rawDistrict = data.address?.county || data.address?.state_district || '';
+            const rawDistrict = data.address?.state_district || data.address?.county || data.address?.city || '';
 
             const detectedProvince = PROVINCE_MAP[rawProvince] || '';
-            const detectedDistrict = rawDistrict.replace(/ District$/i, '').trim();
+            const detectedDistrict = rawDistrict
+                .replace(/\b(District|Tehsil|City|Division)\b/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim();
 
             if (detectedProvince) {
                 setProvince(detectedProvince);
