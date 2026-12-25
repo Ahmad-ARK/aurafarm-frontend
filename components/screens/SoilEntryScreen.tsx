@@ -27,7 +27,7 @@ export default function SoilEntryScreen({ plotId, plotName, navigate }: Props) {
     async function handleSubmit() {
         if (!ph) return setError(t('soil_ph_required'));
         const phVal = parseFloat(ph);
-        if (isNaN(phVal) || phVal < 3 || phVal > 10) return setError(t('soil_ph_invalid'));
+        if (isNaN(phVal) || phVal < 3 || phVal > 11) return setError(t('soil_ph_invalid'));
 
         setLoading(true);
         setError('');
@@ -94,7 +94,7 @@ export default function SoilEntryScreen({ plotId, plotName, navigate }: Props) {
                     <label style={labelStyle}>
                         {t('soil_ph')} <span style={{ color: T.red500 }}>*</span>
                     </label>
-                    <input style={inputStyle} type="number" step="0.1" placeholder="e.g. 7.8" value={ph} onChange={e => setPh(e.target.value)} />
+                    <input style={inputStyle} type="number" step="0.1" min="3" max="11" placeholder="e.g. 7.8" value={ph} onChange={e => setPh(e.target.value)} />
                     <div style={{ fontSize: 11, color: T.muted, marginTop: 4 }}>{t('soil_ph_hint')}</div>
                 </div>
 

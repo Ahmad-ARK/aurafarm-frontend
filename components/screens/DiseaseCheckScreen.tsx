@@ -158,6 +158,71 @@ function getDiseaseInfo(prediction: string): DiseaseEntry | null {
     return fuzzy ? DISEASE_INFO[fuzzy.key] : null;
 }
 
+const ABSTAIN_THRESHOLD = 60;
+const LOW_CONF_THRESHOLD = 75;
+
+function checkLikelyLeafImage(dataUrl: string): Promise<boolean> {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const size = 64;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return resolve(true);
+                ctx.drawImage(img, 0, 0, size, size);
+                const { data } = ctx.getImageData(0, 0, size, size);
+                const total = size * size;
+                let foliageCount = 0;
+                let sumR = 0, sumRSq = 0;
+                let sumG = 0, sumGSq = 0;
+                let sumB = 0, sumBSq = 0;
+
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+                    sumR += r; sumRSq += r * r;
+                    sumG += g; sumGSq += g * g;
+                    sumB += b; sumBSq += b * b;
+
+                    const max = Math.max(r, g, b);
+                    const min = Math.min(r, g, b);
+                    const delta = max - min;
+                    const v = max / 255;
+                    const s = max === 0 ? 0 : delta / max;
+
+                    let h = 0;
+                    if (delta !== 0) {
+                        if (max === r) h = ((g - b) / delta) % 6;
+                        else if (max === g) h = (b - r) / delta + 2;
+                        else h = (r - g) / delta + 4;
+                        h *= 60;
+                        if (h < 0) h += 360;
+                    }
+
+                    // Plant foliage hue: chlorotic yellow-green (45°) through dark green (170°)
+                    if (v >= 0.12 && s >= 0.15 && h >= 45 && h <= 170) {
+                        foliageCount++;
+                    }
+                }
+
+                const stdR = Math.sqrt(Math.max(0, sumRSq / total - Math.pow(sumR / total, 2)));
+                const stdG = Math.sqrt(Math.max(0, sumGSq / total - Math.pow(sumG / total, 2)));
+                const stdB = Math.sqrt(Math.max(0, sumBSq / total - Math.pow(sumB / total, 2)));
+                const maxStdDev = Math.max(stdR, stdG, stdB);
+                resolve(foliageCount / total >= 0.05 && maxStdDev >= 3);
+            } catch {
+                resolve(true);
+            }
+        };
+        img.onerror = () => resolve(true);
+        img.src = dataUrl;
+    });
+}
+
 type LeafScan = {
     id: string;
     prediction: string;
@@ -177,6 +242,7 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
     const [image, setImage] = useState<string | null>(null);
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [result, setResult] = useState<{ prediction: string; confidence: number; abstained?: boolean } | null>(null);
+    const [notLeaf, setNotLeaf] = useState(false);
     const [scanning, setScanning] = useState(false);
     const [error, setError] = useState('');
     const [history, setHistory] = useState<LeafScan[]>([]);
@@ -201,6 +267,7 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
         if (!file) return;
         setImageFile(file);
         setResult(null);
+        setNotLeaf(false);
         setError('');
         const reader = new FileReader();
         reader.onload = (ev) => setImage(ev.target?.result as string);
@@ -210,7 +277,15 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
     async function handleScan() {
         if (!imageFile) return;
         setScanning(true);
+        setNotLeaf(false);
         setError('');
+
+        const looksLikeLeaf = image ? await checkLikelyLeafImage(image) : true;
+        if (!looksLikeLeaf) {
+            setNotLeaf(true);
+            setScanning(false);
+            return;
+        }
 
         const formData = new FormData();
         formData.append('file', imageFile);
@@ -225,7 +300,7 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
             });
             if (!res.ok) throw new Error('API error');
             const data = await res.json();
-            const isAbstained = Boolean(data.abstained || Number(data.confidence) < 50);
+            const isAbstained = Boolean(data.abstained || Number(data.confidence) < ABSTAIN_THRESHOLD);
             setResult({ ...data, abstained: isAbstained });
 
             // Only add confident (non-abstained) scans to local history
@@ -248,12 +323,13 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
         setImage(null);
         setImageFile(null);
         setResult(null);
+        setNotLeaf(false);
         setError('');
         setTimeout(() => inputRef.current?.click(), 100);
     }
 
-    const isAbstained = Boolean(result && (result.abstained || result.confidence < 50));
-    const isLowConfidence = Boolean(result && !isAbstained && result.confidence < 70);
+    const isAbstained = Boolean(result && (result.abstained || result.confidence < ABSTAIN_THRESHOLD));
+    const isLowConfidence = Boolean(result && !isAbstained && result.confidence < LOW_CONF_THRESHOLD);
     const diseaseInfo = result && !isAbstained ? getDiseaseInfo(result.prediction) : null;
     const isHealthy = Boolean(result && !isAbstained && result.prediction.toLowerCase().includes('healthy'));
 
@@ -318,7 +394,7 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
                 />
 
                 {/* Scan button */}
-                {image && !result && (
+                {image && !result && !notLeaf && (
                     <button
                         onClick={handleScan}
                         disabled={scanning}
@@ -354,7 +430,46 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
                     </div>
                 )}
 
-                {/* Abstained (< 50% confidence) — refuse to prescribe chemicals */}
+                {/* Non-leaf image rejected before ML inference */}
+                {notLeaf && (
+                    <>
+                        <div style={{
+                            background: '#FFF8E1',
+                            border: '1.5px solid #FFB74D',
+                            borderRadius: 16,
+                            padding: '16px',
+                        }}>
+                            <div style={{ fontSize: 16, fontWeight: 700, color: '#E65100', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                                <Icon name="alert" size={18} color="#E65100" />
+                                {t('disease_not_leaf_title')}
+                            </div>
+                            <div style={{ fontSize: 13, color: '#795548', lineHeight: 1.6 }}>
+                                {t('disease_not_leaf_msg')}
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={handleReset}
+                            style={{
+                                background: T.green800,
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: 12,
+                                padding: '12px 20px',
+                                fontSize: 14,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                width: '100%',
+                            }}
+                        >
+                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                                <Icon name="camera" size={15} color="white" /> {t('disease_scan_another')}
+                            </span>
+                        </button>
+                    </>
+                )}
+
+                {/* Abstained (< 60% confidence) — refuse to prescribe chemicals */}
                 {result && isAbstained && (
                     <>
                         <div style={{

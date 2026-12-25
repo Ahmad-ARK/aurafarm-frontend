@@ -20,6 +20,9 @@ const PROVINCE_MAP: Record<string, string> = {
     'Balochistan': 'Balochistan',
     'Khyber Pakhtunkhwa': 'KPK',
     'KPK': 'KPK',
+    'Gilgit-Baltistan': 'KPK',
+    'Azad Kashmir': 'KPK',
+    'Azad Jammu and Kashmir': 'KPK',
 };
 
 const PROVINCES = ['Punjab', 'Sindh', 'Balochistan', 'KPK'];

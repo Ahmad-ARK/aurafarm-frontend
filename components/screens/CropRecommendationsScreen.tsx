@@ -34,7 +34,7 @@ const CROP_DATA = [
     {
         id: 'TOMATO', name: 'Tomato', urdu: 'ٹماٹر', emoji: '🍅',
         category: 'Vegetable', duration: '90–120 days', yieldPerAcre: '8–15 tons',
-        provinces: { PUNJAB: [2, 3, 7, 8, 9], SINDH: [8, 9, 10, 11, 1], KPK: [2, 3, 4, 10], BALOCHISTAN: [3, 4, 8, 9] },
+        provinces: { PUNJAB: [2, 3, 7, 8, 9], SINDH: [8, 9, 10, 11], KPK: [2, 3, 4, 10, 11], BALOCHISTAN: [3, 4, 8, 9] },
         note: 'High value crop. Requires disease monitoring and regular irrigation.',
         noteUr: 'اعلیٰ منافع بخش فصل۔ بیماریوں کی نگرانی اور باقاعدہ آبپاشی ضروری ہے۔',
     },
