@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from "@/lib/useTranslation";
+import { API } from "@/lib/api";
 
 export default function PlotsScreen({ navigate }: { navigate: (s: string, data?: { cycleId?: string; plotId?: string; plotName?: string }) => void }) {
     const { t } = useTranslation();
@@ -23,7 +24,7 @@ export default function PlotsScreen({ navigate }: { navigate: (s: string, data?:
             const farmerId = localStorage.getItem('farmerId');
 
             const res = await fetch(
-                `https://aurafarm-production-1691.up.railway.app/api/farm-plots/farmer/${farmerId}`,
+                `${API}/api/farm-plots/farmer/${farmerId}`,
                 { headers: { Authorization: `Bearer ${token}` } }
             );
 
@@ -43,7 +44,7 @@ export default function PlotsScreen({ navigate }: { navigate: (s: string, data?:
 
         const token = localStorage.getItem('token');
         const res = await fetch(
-            `https://aurafarm-production-1691.up.railway.app/api/farm-plots/${plotId}`,
+            `${API}/api/farm-plots/${plotId}`,
             {
                 method: 'DELETE',
                 headers: { Authorization: `Bearer ${token}` },
@@ -138,7 +139,7 @@ export default function PlotsScreen({ navigate }: { navigate: (s: string, data?:
                         onClick={async () => {
                             const token = localStorage.getItem('token');
                             const res = await fetch(
-                                `https://aurafarm-production-1691.up.railway.app/api/crop-cycles/plot/${plot.id}`,
+                                `${API}/api/crop-cycles/plot/${plot.id}`,
                                 { headers: { Authorization: `Bearer ${token}` } }
                             );
                             const cycles = await res.json();

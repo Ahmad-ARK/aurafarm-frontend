@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { T } from '@/lib/tokens';
 import { useTranslation } from '@/lib/useTranslation';
-
-const API = 'https://aurafarm-production-1691.up.railway.app';
+import { API } from '@/lib/api';
 
 type Props = {
     navigate: (s: string) => void;

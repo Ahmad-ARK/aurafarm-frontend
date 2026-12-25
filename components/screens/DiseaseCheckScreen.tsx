@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from '@/lib/useTranslation';
+import { API } from '@/lib/api';
 
 type DiseaseEntry = {
     en: string;
@@ -186,7 +187,7 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
         if (!cycleId) return;
         setLoadingHistory(true);
         const token = localStorage.getItem('token') || '';
-        fetch(`https://aurafarm-production-1691.up.railway.app/api/disease/scans/${cycleId}`, {
+        fetch(`${API}/api/disease/scans/${cycleId}`, {
             headers: { Authorization: `Bearer ${token}` },
         })
             .then(r => r.json())
@@ -217,7 +218,7 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
 
         try {
             const token = localStorage.getItem('token') || '';
-            const res = await fetch('https://aurafarm-production-1691.up.railway.app/api/disease/predict', {
+            const res = await fetch(`${API}/api/disease/predict`, {
                 method: 'POST',
                 headers: { Authorization: `Bearer ${token}` },
                 body: formData,

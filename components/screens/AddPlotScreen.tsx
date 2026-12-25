@@ -5,13 +5,12 @@ import dynamic from 'next/dynamic';
 import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from "@/lib/useTranslation";
+import { API } from "@/lib/api";
 
 const MapPicker = dynamic<{ onLocationSelect: (lat: number, lng: number) => void }>(
     () => import('@/components/ui/MapPicker'),
     { ssr: false }
 );
-
-const API = 'https://aurafarm-production-1691.up.railway.app';
 
 // Nominatim returns full province names, our DB uses these keys
 const PROVINCE_MAP: Record<string, string> = {

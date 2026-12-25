@@ -4,8 +4,18 @@ import { useState, useEffect } from 'react';
 import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from '@/lib/useTranslation';
+import { API } from '@/lib/api';
 
-const API = 'https://aurafarm-production-1691.up.railway.app';
+const FERT_LABELS: Record<string, { en: string; ur: string }> = {
+    UREA: { en: 'Urea (46-0-0)', ur: 'یوریا (Urea 46-0-0)' },
+    DAP: { en: 'DAP (18-46-0)', ur: 'ڈی اے پی (DAP 18-46-0)' },
+    NITROPHOS: { en: 'Nitrophos (NP)', ur: 'نائٹروفاس (Nitrophos)' },
+    SOP: { en: 'SOP — Sulphate of Potash', ur: 'ایس او پی (SOP 0-0-50)' },
+    MOP: { en: 'MOP — Muriate of Potash', ur: 'ایم او پی (MOP 0-0-60)' },
+    CAN: { en: 'CAN — Calcium Ammonium Nitrate (Guwara)', ur: 'گوارا کھاد — کیلشیم امونیم نائٹریٹ (CAN)' },
+    SSP: { en: 'SSP — Single Super Phosphate (0-18-0)', ur: 'سنگل سپر فاسفیٹ (SSP 0-18-0)' },
+    GYPSUM: { en: 'Agricultural Gypsum', ur: 'زرعی جپسم (Gypsum)' },
+};
 
 type Props = {
     cycleId: string;
@@ -13,7 +23,7 @@ type Props = {
 };
 
 export default function FertilizerScreen({ cycleId, navigate }: Props) {
-    const { t } = useTranslation();
+    const { t, isUrdu } = useTranslation();
     const token = localStorage.getItem('token') || '';
 
     const [rec, setRec] = useState<any>(null);
@@ -173,25 +183,31 @@ export default function FertilizerScreen({ cycleId, navigate }: Props) {
                             <div style={{ padding: '14px 16px', borderBottom: `1px solid ${T.border}` }}>
                                 <div style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{t('fert_bags_title')}</div>
                             </div>
-                            {rec.items?.map((item: any, i: number) => (
+                            {rec.items?.map((item: any, i: number) => {
+                                const labelObj = FERT_LABELS[item.fertilizerId];
+                                const fertName = labelObj ? (isUrdu ? labelObj.ur : labelObj.en) : item.fertilizerId;
+                                const bagsNum = Number(item.bagsRequired);
+                                const kgNum = Number(item.kgTotal);
+                                return (
                                 <div key={i} style={{ padding: '14px 16px', borderBottom: i < rec.items.length - 1 ? `1px solid ${T.border}` : 'none' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                         <div>
-                                            <div style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{item.fertilizerId}</div>
+                                            <div style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{fertName}</div>
                                             <div style={{ fontSize: 12, color: T.muted, marginTop: 2 }}>{item.applicationTiming}</div>
                                         </div>
                                         <div style={{ textAlign: 'right' }}>
-                                            <div style={{ fontSize: 18, fontWeight: 700, color: T.green800 }}>{item.bagsRequired}</div>
+                                            <div style={{ fontSize: 18, fontWeight: 700, color: T.green800 }}>{Number.isFinite(bagsNum) ? bagsNum : item.bagsRequired}</div>
                                             <div style={{ fontSize: 11, color: T.muted }}>{t('common_bags')}</div>
                                         </div>
                                     </div>
                                     <div style={{ marginTop: 8 }}>
                                         <span style={{ background: T.green50, color: T.green800, fontSize: 11, fontWeight: 500, padding: '3px 8px', borderRadius: 6 }}>
-                                            {item.kgTotal} {t('fert_kg_total')} · {item.purpose}
+                                            {Number.isFinite(kgNum) ? kgNum : item.kgTotal} {t('fert_kg_total')} · {item.purpose}
                                         </span>
                                     </div>
                                 </div>
-                            ))}
+                                );
+                            })}
                         </div>
 
                         {/* Soil values */}

@@ -1,4 +1,8 @@
-const BASE = 'https://aurafarm-production-1691.up.railway.app';
+export const API = (
+    process.env.NEXT_PUBLIC_API_URL || 'https://aurafarm-production-1691.up.railway.app'
+).replace(/\/+$/, '');
+
+const BASE = API;
 
 function token() {
     return localStorage.getItem('token');

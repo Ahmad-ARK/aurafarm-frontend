@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from '@/lib/useTranslation';
+import { API } from '@/lib/api';
 
 type Props = {
     cycleId: string;
@@ -29,14 +30,14 @@ export default function CycleDetailScreen({ cycleId, navigate }: Props) {
     useEffect(() => {
         async function loadData() {
             const res = await fetch(
-                `https://aurafarm-production-1691.up.railway.app/api/crop-cycles/${cycleId}`,
+                `${API}/api/crop-cycles/${cycleId}`,
                 { headers: { Authorization: `Bearer ${token}` } }
             );
             const data = await res.json();
             if (res.ok) setCycle(data);
 
             const stageRes = await fetch(
-                `https://aurafarm-production-1691.up.railway.app/api/crop-cycles/${cycleId}/stage`,
+                `${API}/api/crop-cycles/${cycleId}/stage`,
                 { headers: { Authorization: `Bearer ${token}` } }
             );
             const stageData = await stageRes.json();
@@ -57,7 +58,7 @@ export default function CycleDetailScreen({ cycleId, navigate }: Props) {
 
         setCompleting(true);
         const res = await fetch(
-            `https://aurafarm-production-1691.up.railway.app/api/crop-cycles/${cycleId}/complete`,
+            `${API}/api/crop-cycles/${cycleId}/complete`,
             { method: 'PATCH', headers: { Authorization: `Bearer ${token}` } }
         );
         setCompleting(false);
