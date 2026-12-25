@@ -13,23 +13,55 @@ const LEVEL_COLORS: Record<string, { bg: string; text: string; border: string }>
     WARNING:  { bg: '#FFFDE7', text: '#F57F17', border: '#FFF176' },
 };
 
-// Maps DB diseaseId (SNAKE_CASE) → Urdu display name
+// Maps DB diseaseId (SNAKE_CASE) → Urdu display name fallback
 const DISEASE_URDU: Record<string, string> = {
-    LATE_BLIGHT:          'پچھیتا جھلساؤ',
-    EARLY_BLIGHT:         'اگیتا جھلساؤ',
-    BACTERIAL_SPOT:       'بیکٹیریائی دھبے',
-    LEAF_MOLD:            'پتے کی پھپھوندی',
-    SEPTORIA_LEAF_SPOT:   'سیپٹوریا دھبے',
-    SPIDER_MITES:         'سُرخ مکڑی',
-    TARGET_SPOT:          'ہدف دھبہ',
-    MOSAIC_VIRUS:         'موزیک وائرس',
+    LATE_BLIGHT:            'پچھیتا جھلساؤ',
+    EARLY_BLIGHT:           'اگیتا جھلساؤ',
+    TYLCV:                  'پیلا پتہ موڑ وائرس',
+    BACTERIAL_WILT:         'بیکٹیریائی مرجھاؤ',
+    POWDERY_MILDEW:         'سفید چورن',
+    BLOSSOM_END_ROT:        'پھول سڑن',
+    BACTERIAL_SPOT:         'بیکٹیریائی دھبے',
+    LEAF_MOLD:              'پتے کی پھپھوندی',
+    SEPTORIA_LEAF_SPOT:     'سیپٹوریا دھبے',
+    SPIDER_MITES:           'سُرخ مکڑی',
+    TARGET_SPOT:            'ہدف دھبہ',
+    MOSAIC_VIRUS:           'موزیک وائرس',
     YELLOW_LEAF_CURL_VIRUS: 'پیلا پتہ موڑ وائرس',
 };
 
 // Maps DB pathogenType → translation key suffix
 const PATHOGEN_KEY: Record<string, string> = {
     Fungal: 'fungal', Bacterial: 'bacterial',
-    Viral: 'viral', Pest: 'pest',
+    Viral: 'viral', Pest: 'pest', Physiological: 'physiological',
+};
+
+// Preventive remedies for weather-triggered disease alerts
+const WEATHER_ALERT_REMEDIES: Record<string, { ur: string; en: string }> = {
+    LATE_BLIGHT: {
+        ur: 'پیشگی سپرے: Metalaxyl + Mancozeb (Ridomil Gold MZ، ۲.۵ گرام/لیٹر) فوراً کریں۔ متاثرہ حصے ہٹا کر جلا دیں اور پتوں کو گیلا نہ رہنے دیں۔',
+        en: 'Preventive spray: apply Metalaxyl + Mancozeb (Ridomil Gold MZ, 2.5 g/L) immediately. Remove severely blighted foliage and keep leaves dry.',
+    },
+    EARLY_BLIGHT: {
+        ur: 'پیشگی سپرے: Mancozeb 80WP (۲.۵ گرام/لیٹر) یا Chlorothalonil (۲ گرام/لیٹر) ہر ۷ دن بعد کریں۔ نیچے کے متاثرہ پتے ہٹائیں۔',
+        en: 'Preventive spray: apply Mancozeb 80WP (2.5 g/L) or Chlorothalonil (2.0 g/L) every 7 days. Remove lower infected leaves and improve airflow.',
+    },
+    TYLCV: {
+        ur: 'سفید مکھی سے بچاؤ: فی ایکڑ ۱۰ پیلے چپکنے والے کارڈ لگائیں۔ ضرورت ہو تو Imidacloprid 70WP (۰.۷ گرام/لیٹر) یا Thiamethoxam لگائیں اور متاثرہ پودے تلف کریں۔',
+        en: 'Whitefly control: install 10 yellow sticky traps/acre. Apply Imidacloprid 70WP (0.7 g/L) or Thiamethoxam if needed and remove infected plants.',
+    },
+    BACTERIAL_WILT: {
+        ur: 'فوری نکاسی آب بہتر کریں، اوزار ۱۰٪ بلیچ سے صاف کریں، اور مرجھائے ہوئے پودے نکال کر جلا دیں (کمپوسٹ نہ بنائیں)۔ اس بیماری کا کیمیائی علاج نہیں ہے۔',
+        en: 'Improve field drainage immediately, disinfect tools with 10% bleach, and remove/burn wilted plants (no curative chemical exists).',
+    },
+    POWDERY_MILDEW: {
+        ur: 'Sulphur 80WP (۳ گرام/لیٹر — ۳۵°C سے اوپر نہ لگائیں) یا Myclobutanil (۰.۵ گرام/لیٹر) ہر ۱۰ دن بعد سپرے کریں اور ہوا کا گزر بہتر رکھیں۔',
+        en: 'Spray Sulphur 80WP (3.0 g/L — avoid above 35°C) or Myclobutanil (0.5 g/L) every 10 days and maintain good canopy ventilation.',
+    },
+    BLOSSOM_END_ROT: {
+        ur: 'CaCl₂ (۰.۳–۰.۵٪) کا ہر ۷–۱۰ دن بعد فولیئر سپرے کریں، آبپاشی باقاعدہ رکھیں تاکہ مٹی خشک نہ ہو، اور پھول مرحلے پر CAN کھاد استعمال کریں۔',
+        en: 'Apply foliar CaCl₂ (0.3–0.5%) every 7–10 days, keep soil moisture consistent (avoid wet–dry swings), and use CAN for Stage-2 nitrogen.',
+    },
 };
 
 type Props = {
@@ -37,7 +69,7 @@ type Props = {
 };
 
 export default function AlertsScreen({ navigate }: Props) {
-    const { t } = useTranslation();
+    const { t, isUrdu } = useTranslation();
     const token = localStorage.getItem('token') || '';
     const farmerId = localStorage.getItem('farmerId') || '';
 
@@ -124,10 +156,13 @@ export default function AlertsScreen({ navigate }: Props) {
                     const date = new Date(alert.createdAt).toLocaleDateString('en-GB', {
                         day: 'numeric', month: 'short',
                     });
-                    const urduName = DISEASE_URDU[alert.diseaseId] || alert.disease?.diseaseName || alert.diseaseId;
+                    const displayName = isUrdu
+                        ? (alert.disease?.commonNameUrdu || DISEASE_URDU[alert.diseaseId] || alert.disease?.diseaseName || alert.diseaseId)
+                        : (alert.disease?.diseaseName || alert.diseaseId);
                     const pathogenKey = PATHOGEN_KEY[alert.disease?.pathogenType];
                     const pathogenLabel = pathogenKey ? t(`pathogen_${pathogenKey}` as any) : alert.disease?.pathogenType;
                     const levelLabel = t(`alert_level_${alert.alertLevel}` as any) || alert.alertLevel;
+                    const remedy = WEATHER_ALERT_REMEDIES[alert.diseaseId];
 
                     return (
                         <div
@@ -155,9 +190,9 @@ export default function AlertsScreen({ navigate }: Props) {
                                 <div style={{ fontSize: 12, color: T.muted }}>{date}</div>
                             </div>
 
-                            {/* Disease name in Urdu */}
+                            {/* Disease name (Urdu / English) */}
                             <div style={{ fontSize: 15, fontWeight: 700, color: colors.text, marginBottom: 4 }}>
-                                {urduName}
+                                {displayName}
                             </div>
 
                             {/* Pathogen type translated */}
@@ -174,6 +209,24 @@ export default function AlertsScreen({ navigate }: Props) {
                                     {alert.cycle?.plot?.plotName || '—'} · {Number(alert.triggerTempC).toFixed(1)}°C · {t('weather_humidity')} {Number(alert.triggerHumidityPct).toFixed(0)}%
                                 </span>
                             </div>
+
+                            {/* Preventive remedy */}
+                            {remedy && (
+                                <div style={{
+                                    background: 'rgba(255,255,255,0.85)',
+                                    border: `1px solid ${colors.border}`,
+                                    borderRadius: 10,
+                                    padding: '10px 12px',
+                                    marginBottom: 12,
+                                }}>
+                                    <div style={{ fontSize: 11, fontWeight: 700, color: colors.text, marginBottom: 4 }}>
+                                        {t('alerts_remedy_title')}
+                                    </div>
+                                    <div style={{ fontSize: 12, color: T.text, lineHeight: 1.55 }}>
+                                        {isUrdu ? remedy.ur : remedy.en}
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Actions */}
                             <div style={{ display: 'flex', gap: 8 }}>

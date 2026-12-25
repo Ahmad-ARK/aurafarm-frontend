@@ -5,77 +5,156 @@ import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from '@/lib/useTranslation';
 
-type DiseaseEntry = { urdu: string; pathogen: string; cure: boolean; action: string };
+type DiseaseEntry = {
+    en: string;
+    urdu: string;
+    pathogen: string;
+    cure: boolean;
+    actionUr: string;
+    actionEn: string;
+};
 
 const DISEASE_INFO: Record<string, DiseaseEntry> = {
     'Bacterial spot': {
+        en: 'Bacterial Spot',
         urdu: 'بیکٹیریائی دھبے',
         pathogen: 'Bacterial',
         cure: true,
-        action: 'کاپر پر مبنی دوائی (Kocide یا Funguran OH) لگائیں۔ اوپر سے پانی دینا بند کریں۔ متاثرہ پتے ہٹا دیں۔ اگلی فصل میں کراپ روٹیشن کریں۔',
+        actionUr: 'کاپر پر مبنی دوائی (Kocide یا Funguran OH) لگائیں۔ اوپر سے پانی دینا بند کریں۔ متاثرہ پتے ہٹا دیں۔ اگلی فصل میں کراپ روٹیشن کریں۔',
+        actionEn: 'Apply a copper-based bactericide (Kocide or Funguran OH). Stop overhead irrigation, remove infected leaves, and rotate crops next season.',
+    },
+    'Bacterial wilt': {
+        en: 'Bacterial Wilt',
+        urdu: 'بیکٹیریائی مرجھاؤ',
+        pathogen: 'Bacterial',
+        cure: false,
+        actionUr: 'متاثرہ پودے فوراً نکال کر جلا دیں، کمپوسٹ نہ بنائیں۔ اوزار ۱۰٪ بلیچ سے صاف کریں۔ پانی کی نکاسی بہتر بنائیں اور ۳ سال تک ٹماٹر/آلو/مرچ نہ لگائیں۔',
+        actionEn: 'Remove and burn wilted plants immediately (do not compost). Disinfect tools with 10% bleach, improve drainage, and rotate away from Solanaceae for 3 years.',
     },
     'Early blight': {
+        en: 'Early Blight',
         urdu: 'اگیتا جھلساؤ',
         pathogen: 'Fungal',
         cure: true,
-        action: 'مینکوزیب (Dithane M-45) یا Daconil ہر ۷ تا ۱۰ دن میں لگائیں۔ نیچے کے متاثرہ پتے ہٹا دیں۔ پودوں کے درمیان ہوا کا گزر یقینی بنائیں۔',
+        actionUr: 'مینکوزیب (Dithane M-45) یا Daconil ہر ۷ تا ۱۰ دن میں لگائیں۔ نیچے کے متاثرہ پتے ہٹا دیں۔ پودوں کے درمیان ہوا کا گزر یقینی بنائیں۔',
+        actionEn: 'Spray Mancozeb (Dithane M-45, 2.5 g/L) or Chlorothalonil (Daconil, 2.0 g/L) every 7–10 days. Remove infected lower leaves and improve canopy airflow.',
     },
     'Late blight': {
+        en: 'Late Blight',
         urdu: 'پچھیتا جھلساؤ',
         pathogen: 'Fungal',
         cure: false,
-        action: 'فوری طور پر Ridomil Gold یا Funguran لگائیں۔ تمام متاثرہ حصے نکال کر جلا دیں۔ پتوں کو گیلا نہ ہونے دیں۔ یہ بیماری بہت تیزی سے پھیلتی ہے — فوری اقدام کریں۔',
+        actionUr: 'فوری طور پر Ridomil Gold یا Funguran لگائیں۔ تمام متاثرہ حصے نکال کر جلا دیں۔ پتوں کو گیلا نہ ہونے دیں۔ یہ بیماری بہت تیزی سے پھیلتی ہے — فوری اقدام کریں۔',
+        actionEn: 'Spray Metalaxyl + Mancozeb (Ridomil Gold MZ, 2.5 g/L) immediately. Bag and destroy blighted foliage and keep leaves dry — Late Blight spreads rapidly.',
     },
     'Leaf mold': {
+        en: 'Leaf Mold',
         urdu: 'پتے کی پھپھوندی',
         pathogen: 'Fungal',
         cure: true,
-        action: 'ہوا کی آمدورفت بہتر بنائیں اور نمی ۸۵٪ سے کم رکھیں۔ Dithane M-45 یا Blue Shield لگائیں۔ متاثرہ پتے توڑ کر تلف کریں۔',
+        actionUr: 'ہوا کی آمدورفت بہتر بنائیں اور نمی ۸۵٪ سے کم رکھیں۔ Dithane M-45 یا Blue Shield لگائیں۔ متاثرہ پتے توڑ کر تلف کریں۔',
+        actionEn: 'Increase ventilation and keep humidity below 85%. Spray Mancozeb (Dithane M-45) or copper oxychloride (Blue Shield) and remove infected leaves.',
+    },
+    'Powdery mildew': {
+        en: 'Powdery Mildew',
+        urdu: 'سفید چورن',
+        pathogen: 'Fungal',
+        cure: true,
+        actionUr: 'سلفر 80WP (۳ گرام فی لیٹر — ۳۵°C سے اوپر نہ لگائیں) یا Myclobutanil / Hexaconazole ہر ۱۰ دن بعد سپرے کریں۔ ہوا کی آمدورفت بہتر رکھیں۔',
+        actionEn: 'Spray Sulphur 80WP (3.0 g/L — avoid above 35°C) or Myclobutanil / Hexaconazole every 10 days and keep canopy well-ventilated.',
     },
     'Septoria leaf spot': {
+        en: 'Septoria Leaf Spot',
         urdu: 'سیپٹوریا دھبے',
         pathogen: 'Fungal',
         cure: true,
-        action: 'Dithane M-45 لگائیں۔ نیچے کے متاثرہ پتے فوری ہٹائیں۔ پودوں کی جڑوں پر مٹی چڑھائیں تاکہ چھینٹے نہ پڑیں۔ گیلے پودوں میں کام نہ کریں۔',
+        actionUr: 'Dithane M-45 لگائیں۔ نیچے کے متاثرہ پتے فوری ہٹائیں۔ پودوں کی جڑوں پر مٹی چڑھائیں تاکہ چھینٹے نہ پڑیں۔ گیلے پودوں میں کام نہ کریں۔',
+        actionEn: 'Apply Mancozeb (Dithane M-45). Promptly remove lower spotted leaves, mulch soil to prevent splash, and avoid working in wet foliage.',
     },
     'Spider mites': {
+        en: 'Spider Mites',
         urdu: 'سُرخ مکڑی',
         pathogen: 'Pest',
         cure: true,
-        action: 'Vertimec یا نیم آئل کا محلول پتوں کے نیچے اچھی طرح لگائیں۔ پودوں کے قریب نمی بڑھائیں۔ بہت زیادہ متاثرہ پتے ہٹا دیں۔ ہر ہفتے دہرائیں۔',
+        actionUr: 'Vertimec یا نیم آئل کا محلول پتوں کے نیچے اچھی طرح لگائیں۔ پودوں کے قریب نمی بڑھائیں۔ بہت زیادہ متاثرہ پتے ہٹا دیں۔ ہر ہفتے دہرائیں۔',
+        actionEn: 'Spray Abamectin (Vertimec) or neem oil thoroughly under leaf surfaces. Reduce dust/heat stress, remove heavily infested leaves, and repeat weekly.',
     },
     'Target spot': {
+        en: 'Target Spot',
         urdu: 'ہدف دھبہ',
         pathogen: 'Fungal',
         cure: true,
-        action: 'Amistar (ازوکسی سٹروبن) یا Dithane M-45 لگائیں۔ متاثرہ پتے ہٹائیں۔ ہوا کا گزر یقینی بنائیں۔ اوپر سے پانی دینا بند کریں۔',
+        actionUr: 'Amistar (ازوکسی سٹروبن) یا Dithane M-45 لگائیں۔ متاثرہ پتے ہٹائیں۔ ہوا کا گزر یقینی بنائیں۔ اوپر سے پانی دینا بند کریں۔',
+        actionEn: 'Apply Azoxystrobin (Amistar, 1.0 mL/L) or Mancozeb (Dithane M-45). Remove affected leaves, improve airflow, and avoid overhead watering.',
     },
     'Mosaic virus': {
+        en: 'Mosaic Virus',
         urdu: 'موزیک وائرس',
         pathogen: 'Viral',
         cure: false,
-        action: 'متاثرہ پودے فوری نکال کر جلا دیں۔ وائرس پھیلانے والے ایفڈز کے لیے Confidor لگائیں۔ اوزار صاف اور جراثیم سے پاک کریں۔ اگلی فصل میں مزاحم قسم لگائیں۔',
+        actionUr: 'متاثرہ پودے فوری نکال کر جلا دیں۔ وائرس پھیلانے والے ایفڈز کے لیے Confidor لگائیں۔ اوزار صاف اور جراثیم سے پاک کریں۔ اگلی فصل میں مزاحم قسم لگائیں۔',
+        actionEn: 'Remove and burn infected plants immediately. Control aphid vectors with Imidacloprid (Confidor), disinfect tools, and plant resistant varieties next season.',
     },
     'Yellow leaf curl virus': {
+        en: 'Yellow Leaf Curl Virus',
         urdu: 'پیلا پتہ موڑ وائرس',
         pathogen: 'Viral',
         cure: false,
-        action: 'متاثرہ پودے فوری نکال کر جلا دیں۔ سفید مکھی کے لیے Confidor یا Admire لگائیں۔ پیلے چپکنے والے کارڈ لگائیں۔ اگلی فصل میں مزاحم قسم استعمال کریں۔',
+        actionUr: 'متاثرہ پودے فوری نکال کر جلا دیں۔ سفید مکھی کے لیے Confidor یا Admire لگائیں۔ پیلے چپکنے والے کارڈ لگائیں۔ اگلی فصل میں مزاحم قسم استعمال کریں۔',
+        actionEn: 'Remove and burn infected plants immediately. Spray Imidacloprid (Confidor/Admire) for whitefly, install 10 yellow sticky traps/acre, and use resistant hybrids.',
+    },
+    'Blossom end rot': {
+        en: 'Blossom End Rot',
+        urdu: 'پھول سڑن',
+        pathogen: 'Physiological',
+        cure: true,
+        actionUr: 'پھل بنتے وقت ہر ۷ تا ۱۰ دن بعد CaCl₂ (۰.۳ تا ۰.۵٪) کا فولیئر سپرے کریں۔ آبپاشی باقاعدہ رکھیں تاکہ نمی کم زیادہ نہ ہو اور CAN کھاد استعمال کریں۔',
+        actionEn: 'Apply foliar Calcium Chloride (0.3–0.5%) every 7–10 days during fruit set, maintain consistent irrigation, and use CAN as the Stage-2 nitrogen source.',
     },
     'Healthy': {
+        en: 'Healthy',
         urdu: 'صحت مند',
         pathogen: '',
         cure: true,
-        action: 'کوئی علاج ضروری نہیں۔ پودا صحت مند نظر آ رہا ہے۔ باقاعدہ نگرانی جاری رکھیں۔',
+        actionUr: 'کوئی علاج ضروری نہیں۔ پودا صحت مند نظر آ رہا ہے۔ باقاعدہ نگرانی جاری رکھیں۔',
+        actionEn: 'No treatment needed. The leaf looks healthy — continue regular field scouting and balanced irrigation.',
     },
 };
 
-// Case-insensitive lookup to handle any variation the model returns
+const FUZZY_MATCHERS: Array<{ pattern: string; key: string }> = [
+    { pattern: 'spider mite', key: 'Spider mites' },
+    { pattern: 'two spotted', key: 'Spider mites' },
+    { pattern: 'yellow leaf curl', key: 'Yellow leaf curl virus' },
+    { pattern: 'tylcv', key: 'Yellow leaf curl virus' },
+    { pattern: 'tolcv', key: 'Yellow leaf curl virus' },
+    { pattern: 'mosaic', key: 'Mosaic virus' },
+    { pattern: 'septoria', key: 'Septoria leaf spot' },
+    { pattern: 'target spot', key: 'Target spot' },
+    { pattern: 'leaf mold', key: 'Leaf mold' },
+    { pattern: 'bacterial spot', key: 'Bacterial spot' },
+    { pattern: 'bacterial wilt', key: 'Bacterial wilt' },
+    { pattern: 'powdery mildew', key: 'Powdery mildew' },
+    { pattern: 'blossom end rot', key: 'Blossom end rot' },
+    { pattern: 'early blight', key: 'Early blight' },
+    { pattern: 'late blight', key: 'Late blight' },
+    { pattern: 'healthy', key: 'Healthy' },
+];
+
 function getDiseaseInfo(prediction: string): DiseaseEntry | null {
     if (DISEASE_INFO[prediction]) return DISEASE_INFO[prediction];
-    const lower = prediction.toLowerCase();
-    const key = Object.keys(DISEASE_INFO).find(k => k.toLowerCase() === lower);
-    return key ? DISEASE_INFO[key] : null;
+    const normalized = prediction
+        .toLowerCase()
+        .replace(/^tomato[_\-\s]*/i, '')
+        .replace(/[_\-]+/g, ' ')
+        .replace(/[()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const exact = Object.keys(DISEASE_INFO).find(k => k.toLowerCase() === normalized);
+    if (exact) return DISEASE_INFO[exact];
+
+    const fuzzy = FUZZY_MATCHERS.find(m => normalized.includes(m.pattern));
+    return fuzzy ? DISEASE_INFO[fuzzy.key] : null;
 }
 
 type LeafScan = {
@@ -91,10 +170,12 @@ type Props = {
 };
 
 export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
-    const { t } = useTranslation();
+    const { t, lang } = useTranslation();
+    const showUrdu = lang !== 'en';
+
     const [image, setImage] = useState<string | null>(null);
     const [imageFile, setImageFile] = useState<File | null>(null);
-    const [result, setResult] = useState<{ prediction: string; confidence: number } | null>(null);
+    const [result, setResult] = useState<{ prediction: string; confidence: number; abstained?: boolean } | null>(null);
     const [scanning, setScanning] = useState(false);
     const [error, setError] = useState('');
     const [history, setHistory] = useState<LeafScan[]>([]);
@@ -143,14 +224,15 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
             });
             if (!res.ok) throw new Error('API error');
             const data = await res.json();
-            setResult(data);
+            const isAbstained = Boolean(data.abstained || Number(data.confidence) < 50);
+            setResult({ ...data, abstained: isAbstained });
 
-            // Add to local history immediately
-            if (cycleId) {
+            // Only add confident (non-abstained) scans to local history
+            if (cycleId && !isAbstained) {
                 const newScan: LeafScan = {
                     id: Date.now().toString(),
                     prediction: data.prediction,
-                    confidence: data.confidence,
+                    confidence: Number(data.confidence),
                     scannedAt: new Date().toISOString(),
                 };
                 setHistory(prev => [newScan, ...prev]);
@@ -169,9 +251,10 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
         setTimeout(() => inputRef.current?.click(), 100);
     }
 
-    const diseaseInfo = result ? getDiseaseInfo(result.prediction) : null;
-    const isLowConfidence = result && result.confidence < 70;
-    const isHealthy = result?.prediction === 'Healthy';
+    const isAbstained = Boolean(result && (result.abstained || result.confidence < 50));
+    const isLowConfidence = Boolean(result && !isAbstained && result.confidence < 70);
+    const diseaseInfo = result && !isAbstained ? getDiseaseInfo(result.prediction) : null;
+    const isHealthy = Boolean(result && !isAbstained && result.prediction.toLowerCase().includes('healthy'));
 
     return (
         <div style={{ flex: 1, overflowY: 'auto' }}>
@@ -270,8 +353,47 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
                     </div>
                 )}
 
-                {/* Low confidence warning */}
-                {isLowConfidence && (
+                {/* Abstained (< 50% confidence) — refuse to prescribe chemicals */}
+                {result && isAbstained && (
+                    <>
+                        <div style={{
+                            background: '#FFF8E1',
+                            border: '1.5px solid #FFB74D',
+                            borderRadius: 16,
+                            padding: '16px',
+                        }}>
+                            <div style={{ fontSize: 16, fontWeight: 700, color: '#E65100', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                                <Icon name="alert" size={18} color="#E65100" />
+                                {t('disease_uncertain_title')}
+                            </div>
+                            <div style={{ fontSize: 13, color: '#795548', lineHeight: 1.6 }}>
+                                {t('disease_uncertain_msg', { pct: result.confidence.toFixed(1) })}
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={handleReset}
+                            style={{
+                                background: T.green800,
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: 12,
+                                padding: '12px 20px',
+                                fontSize: 14,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                width: '100%',
+                            }}
+                        >
+                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                                <Icon name="camera" size={15} color="white" /> {t('disease_scan_another')}
+                            </span>
+                        </button>
+                    </>
+                )}
+
+                {/* Low confidence warning (50%–69.9%) */}
+                {isLowConfidence && result && (
                     <div style={{
                         background: '#FFF8E1',
                         border: '1px solid #FFD54F',
@@ -282,13 +404,13 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
                     }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <Icon name="alert" size={14} color="#F57F17" />
-                            {t('disease_low_conf', { pct: result!.confidence.toFixed(1) })}
+                            {t('disease_low_conf', { pct: result.confidence.toFixed(1) })}
                         </span>
                     </div>
                 )}
 
-                {/* Result card */}
-                {result && (
+                {/* Result card (only when confidence >= 50%) */}
+                {result && !isAbstained && (
                     <>
                         <div style={{
                             background: isHealthy ? T.green50 : '#FFF3E0',
@@ -303,12 +425,12 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
                                     <div style={{ fontSize: 18, fontWeight: 700, color: isHealthy ? T.green800 : '#BF360C' }}>
                                         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                             <Icon name={isHealthy ? 'check' : 'bug'} size={18} color={isHealthy ? T.green800 : '#BF360C'} />
-                                            {result.prediction}
+                                            {showUrdu ? (diseaseInfo?.urdu || result.prediction) : (diseaseInfo?.en || result.prediction)}
                                         </span>
                                     </div>
-                                    {diseaseInfo?.urdu && (
+                                    {showUrdu && diseaseInfo?.en && (
                                         <div style={{ fontSize: 13, color: T.muted, marginTop: 2 }}>
-                                            {diseaseInfo.urdu}
+                                            {diseaseInfo.en}
                                         </div>
                                     )}
                                 </div>
@@ -350,7 +472,7 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
                                 </div>
                             )}
 
-                            {/* Action */}
+                            {/* Action (bilingual Urdu / English) */}
                             {diseaseInfo && (
                                 <div style={{
                                     background: 'white',
@@ -361,7 +483,7 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
                                     lineHeight: 1.6,
                                 }}>
                                     <div style={{ fontWeight: 600, marginBottom: 4 }}>{t('disease_action')}</div>
-                                    <div>{diseaseInfo.action}</div>
+                                    <div>{showUrdu ? diseaseInfo.actionUr : diseaseInfo.actionEn}</div>
                                 </div>
                             )}
 
@@ -419,7 +541,8 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
                         )}
 
                         {history.map((scan, i) => {
-                            const healthy = scan.prediction === 'Healthy';
+                            const healthy = scan.prediction.toLowerCase().includes('healthy');
+                            const info = getDiseaseInfo(scan.prediction);
                             return (
                                 <div
                                     key={scan.id}
@@ -442,7 +565,7 @@ export default function DiseaseCheckScreen({ cycleId, navigate }: Props) {
                                             gap: 5,
                                         }}>
                                             <Icon name={healthy ? 'check' : 'bug'} size={12} color={healthy ? T.green800 : '#BF360C'} />
-                                            {scan.prediction}
+                                            {showUrdu ? (info?.urdu || scan.prediction) : (info?.en || scan.prediction)}
                                         </div>
                                         <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>
                                             {new Date(scan.scannedAt).toLocaleDateString('en-GB', {

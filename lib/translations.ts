@@ -142,10 +142,17 @@ const en: Dict = {
   fert_regen_hint: 'Use this after entering new soil lab data',
   fert_n: 'Nitrogen (N)', fert_p: 'Phosphorus (P)', fert_k: 'Potassium (K)',
   fert_kg_total: 'kg total',
+  fert_stale_title: 'Recommendation Outdated',
+  fert_stale_stage: 'Your crop has entered a new growth stage ({stage}). Tap Regenerate below for updated bags.',
+  fert_stale_soil: 'New soil lab data was added after this plan. Tap Regenerate below to apply it.',
+  fert_sulphur_title: 'Soil Amendment: Elemental Sulphur',
+  fert_sulphur_note: 'Incorporate {kg} kg elemental sulphur before transplanting to counter brackish water alkalinity.',
+  fert_brackish_title: 'Brackish Water Advisory',
+  fert_brackish_msg: 'SOP is enforced (chloride MOP is prohibited). Blend 1:1 with canal water where possible and prefer drip irrigation to prevent salt buildup.',
 
   // Disease Check
   pathogen_fungal: 'Fungal', pathogen_bacterial: 'Bacterial',
-  pathogen_viral: 'Viral', pathogen_pest: 'Pest',
+  pathogen_viral: 'Viral', pathogen_pest: 'Pest', pathogen_physiological: 'Physiological',
   disease_title: 'Leaf Disease Scan',
   disease_saved_cycle: 'Scans are saved to your active crop cycle',
   disease_general: 'Take a clear photo of a tomato leaf to detect disease',
@@ -163,6 +170,8 @@ const en: Dict = {
   disease_loading_history: 'Loading history...',
   disease_no_scans: 'No scans yet for this cycle',
   disease_low_conf: 'Low confidence ({pct}%) — please use a clearer, well-lit photo of the affected leaf.',
+  disease_uncertain_title: 'Unclear Image — Do Not Spray Yet',
+  disease_uncertain_msg: 'Confidence is too low ({pct}%). The photo may be blurry, poorly lit, or not a tomato leaf. Please retake a clear close-up photo of a single affected leaf in daylight before applying any spray.',
   disease_error: 'Failed to analyze image. Check your connection and try again.',
 
   // Alert levels
@@ -176,6 +185,7 @@ const en: Dict = {
   alerts_view_cycle: 'View Cycle', alerts_dismiss: 'Dismiss',
   alerts_triggered: 'triggered at',
   alerts_loading: 'Loading alerts...',
+  alerts_remedy_title: 'Preventive Action',
 
   // Weather
   weather_today: 'Today', weather_7day: '7-Day Forecast',
@@ -220,6 +230,11 @@ const en: Dict = {
   recs_coming: 'Coming Next Month — {month}',
   recs_none: 'No major crops recommended this month for {province}.',
   recs_duration: 'Duration', recs_yield: 'Yield / Acre',
+  recs_brackish_warn: 'Brackish water caution: sensitive to high salinity — use canal water or 1:1 blending.',
+  recs_cat_vegetable: 'Vegetable',
+  recs_cat_grain: 'Grain',
+  recs_cat_cash: 'Cash Crop',
+  recs_cat_oilseed: 'Oilseed',
 
   // Months
   month_1: 'January', month_2: 'February', month_3: 'March', month_4: 'April',
@@ -374,10 +389,17 @@ const ur: Dict = {
   fert_regen_hint: 'نئی مٹی لیب ڈیٹا درج کرنے کے بعد استعمال کریں',
   fert_n: 'نائٹروجن (N)', fert_p: 'فاسفورس (P)', fert_k: 'پوٹاشیم (K)',
   fert_kg_total: 'کلو کل',
+  fert_stale_title: 'پرانی سفارش — اپڈیٹ ضروری',
+  fert_stale_stage: 'آپ کی فصل نئے نشونما مرحلے ({stage}) میں داخل ہو چکی ہے۔ نئی بوریوں کے لیے نیچے دوبارہ بنائیں دبائیں۔',
+  fert_stale_soil: 'اس منصوبے کے بعد نیا مٹی لیب ڈیٹا درج کیا گیا ہے۔ اسے لاگو کرنے کے لیے نیچے دوبارہ بنائیں دبائیں۔',
+  fert_sulphur_title: 'مٹی کی اصلاح: سلفر (گندھک)',
+  fert_sulphur_note: 'کھارے پانی کے الکلائن اثر کو کم کرنے کے لیے پیوند کاری سے پہلے {kg} کلو گندھک زمین میں ملائیں۔',
+  fert_brackish_title: 'کھارے پانی کی ہدایت',
+  fert_brackish_msg: 'کھارے پانی کی وجہ سے SOP لازمی ہے (کلورائیڈ والی MOP ممنوع ہے)۔ ممکن ہو تو نہری پانی ۱:۱ ملا کر لگائیں اور ڈرپ آبپاشی کو ترجیح دیں۔',
 
   // Disease Check
   pathogen_fungal: 'پھپھوندی', pathogen_bacterial: 'بیکٹیریائی',
-  pathogen_viral: 'وائرسی', pathogen_pest: 'کیڑا',
+  pathogen_viral: 'وائرسی', pathogen_pest: 'کیڑا', pathogen_physiological: 'جسمانی / غذائی',
   disease_title: 'پتے کی بیماری اسکین',
   disease_saved_cycle: 'اسکین آپ کے فعال فصل سائیکل میں محفوظ ہوتے ہیں',
   disease_general: 'بیماری جاننے کے لیے ٹماٹر کے پتے کی واضح تصویر لیں',
@@ -395,6 +417,8 @@ const ur: Dict = {
   disease_loading_history: 'گزشتہ اسکین لوڈ ہو رہے ہیں...',
   disease_no_scans: 'اس سائیکل میں ابھی تک کوئی اسکین نہیں',
   disease_low_conf: 'کم درستگی ({pct}٪) — براہ کرم پتے کی زیادہ واضح اور روشن تصویر استعمال کریں۔',
+  disease_uncertain_title: 'غیر واضح تصویر — ابھی سپرے نہ کریں',
+  disease_uncertain_msg: 'درستگی بہت کم ہے ({pct}٪)۔ تصویر دھندلی، کم روشنی والی، یا ٹماٹر کا پتہ نہیں لگ رہی۔ کوئی بھی دوائی لگانے سے پہلے دن کی روشنی میں ایک متاثرہ پتے کی قریب سے صاف تصویر دوبارہ لیں۔',
   disease_error: 'تصویر کا تجزیہ ناکام ہوا۔ انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔',
 
   // Alert levels
@@ -408,6 +432,7 @@ const ur: Dict = {
   alerts_view_cycle: 'سائیکل دیکھیں', alerts_dismiss: 'ختم کریں',
   alerts_triggered: 'پر ٹرگر ہوا',
   alerts_loading: 'الرٹ لوڈ ہو رہے ہیں...',
+  alerts_remedy_title: 'احتیاطی و حفاظتی اقدام',
 
   // Weather
   weather_today: 'آج', weather_7day: '۷ روزہ پیش گوئی',
@@ -452,6 +477,11 @@ const ur: Dict = {
   recs_coming: 'اگلے ماہ آنے والی — {month}',
   recs_none: '{province} میں اس ماہ کوئی بڑی فصل تجویز نہیں۔',
   recs_duration: 'مدت', recs_yield: 'پیداوار / ایکڑ',
+  recs_brackish_warn: 'کھارے پانی کی احتیاط: زیادہ نمکیات سے متاثر ہوتی ہے — نہری پانی یا ۱:۱ ملاوٹ استعمال کریں۔',
+  recs_cat_vegetable: 'سبزی',
+  recs_cat_grain: 'اناج',
+  recs_cat_cash: 'نقد آور فصل',
+  recs_cat_oilseed: 'تیلدار فصل',
 
   // Months
   month_1: 'جنوری', month_2: 'فروری', month_3: 'مارچ', month_4: 'اپریل',
