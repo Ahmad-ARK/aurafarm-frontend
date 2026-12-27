@@ -177,6 +177,8 @@ const en: Dict = {
   disease_low_conf: 'Low confidence ({pct}%) — please use a clearer, well-lit photo of the affected leaf.',
   disease_uncertain_title: 'Unclear Image — Do Not Spray Yet',
   disease_uncertain_msg: 'Confidence is too low ({pct}%). The photo may be blurry, poorly lit, or not a tomato leaf. Please retake a clear close-up photo of a single affected leaf in daylight before applying any spray.',
+  disease_not_leaf_title: 'No Tomato Leaf Detected — Do Not Spray',
+  disease_not_leaf_msg: 'This photo does not appear to show a plant leaf. Please take a close-up photo of a single tomato leaf in natural daylight.',
   disease_error: 'Failed to analyze image. Check your connection and try again.',
 
   // Alert levels
@@ -210,7 +212,7 @@ const en: Dict = {
   soil_oc_hint: 'Low: <0.5% · Medium: 0.5–1.5% · High: >1.5%',
   soil_select_texture: 'Select texture',
   soil_ph_required: 'pH is required',
-  soil_ph_invalid: 'pH must be between 3 and 10',
+  soil_ph_invalid: 'pH must be between 3 and 11',
   soil_failed: 'Failed to save soil data',
 
   // Profile
@@ -429,6 +431,8 @@ const ur: Dict = {
   disease_low_conf: 'کم درستگی ({pct}٪) — براہ کرم پتے کی زیادہ واضح اور روشن تصویر استعمال کریں۔',
   disease_uncertain_title: 'غیر واضح تصویر — ابھی سپرے نہ کریں',
   disease_uncertain_msg: 'درستگی بہت کم ہے ({pct}٪)۔ تصویر دھندلی، کم روشنی والی، یا ٹماٹر کا پتہ نہیں لگ رہی۔ کوئی بھی دوائی لگانے سے پہلے دن کی روشنی میں ایک متاثرہ پتے کی قریب سے صاف تصویر دوبارہ لیں۔',
+  disease_not_leaf_title: 'ٹماٹر کا پتہ نظر نہیں آیا — سپرے نہ کریں',
+  disease_not_leaf_msg: 'اس تصویر میں پودے کا پتہ واضح نہیں لگ رہا۔ براہ کرم دن کی روشنی میں ٹماٹر کے ایک پتے کی قریب سے صاف تصویر لیں۔',
   disease_error: 'تصویر کا تجزیہ ناکام ہوا۔ انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔',
 
   // Alert levels
@@ -462,7 +466,7 @@ const ur: Dict = {
   soil_oc_hint: 'کم: <0.5% · درمیانہ: 0.5–1.5% · زیادہ: >1.5%',
   soil_select_texture: 'ساخت منتخب کریں',
   soil_ph_required: 'pH ضروری ہے',
-  soil_ph_invalid: 'pH 3 اور 10 کے درمیان ہونا چاہیے',
+  soil_ph_invalid: 'pH 3 اور 11 کے درمیان ہونا چاہیے',
   soil_failed: 'مٹی ڈیٹا محفوظ کرنے میں ناکامی',
 
   // Profile
