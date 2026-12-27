@@ -37,6 +37,16 @@ export default function LoginScreen({ navigate }: { navigate: (s: string) => voi
             if (data.farmer.preferredLanguage) {
                 localStorage.setItem('farmerLanguage', data.farmer.preferredLanguage);
             }
+            if (data.farmer.province) {
+                localStorage.setItem('farmerProvince', data.farmer.province);
+            } else {
+                localStorage.removeItem('farmerProvince');
+            }
+            if (data.farmer.district) {
+                localStorage.setItem('farmerDistrict', data.farmer.district);
+            } else {
+                localStorage.removeItem('farmerDistrict');
+            }
             navigate('dashboard');
         } else {
             setError(data.error || t('login_failed'));

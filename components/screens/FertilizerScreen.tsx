@@ -17,23 +17,50 @@ export default function FertilizerScreen({ cycleId, navigate }: Props) {
     const token = localStorage.getItem('token') || '';
 
     const [rec, setRec] = useState<any>(null);
+    const [cycle, setCycle] = useState<any>(null);
+    const [currentStage, setCurrentStage] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [generating, setGenerating] = useState(false);
     const [error, setError] = useState('');
 
     useEffect(() => {
         async function loadCycle() {
-            const res = await fetch(`${API}/api/crop-cycles/${cycleId}`, {
-                headers: { Authorization: `Bearer ${token}` },
-            });
-            const data = await res.json();
-            if (res.ok && data.fertRecs?.length > 0) {
-                setRec(data.fertRecs[0]);
+            const [cycleRes, stageRes] = await Promise.all([
+                fetch(`${API}/api/crop-cycles/${cycleId}`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                }),
+                fetch(`${API}/api/crop-cycles/${cycleId}/stage`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                }),
+            ]);
+            const data = await cycleRes.json();
+            if (cycleRes.ok) {
+                setCycle(data);
+                if (data.fertRecs?.length > 0) {
+                    setRec(data.fertRecs[0]);
+                }
+            }
+            if (stageRes.ok) {
+                const stageData = await stageRes.json();
+                setCurrentStage(stageData.stage || null);
             }
             setLoading(false);
         }
         if (cycleId) loadCycle();
     }, [cycleId]);
+
+    const activeSoil = cycle?.plot?.soilData?.[0] ?? null;
+    const isStaleStage = Boolean(rec && currentStage?.id && rec.stageId && rec.stageId !== currentStage.id);
+    const isStaleSoil = Boolean(
+        rec &&
+        activeSoil?.recordedAt &&
+        rec.generatedAt &&
+        new Date(activeSoil.recordedAt).getTime() > new Date(rec.generatedAt).getTime()
+    );
+    const sulphurKg = rec ? Number(rec.sulphurKgRecommended || 0) : 0;
+    const isBrackish =
+        cycle?.plot?.irrigationSourceId === 'BRACKISH' ||
+        Boolean(cycle?.plot?.irrigationSource?.mopProhibited);
 
     async function handleGenerate() {
         setGenerating(true);
@@ -105,6 +132,25 @@ export default function FertilizerScreen({ cycleId, navigate }: Props) {
 
                 {rec && (
                     <>
+                        {/* Stale plan banner */}
+                        {(isStaleStage || isStaleSoil) && (
+                            <div style={{
+                                background: '#FFF8E1',
+                                border: '1px solid #FFB74D',
+                                borderRadius: 12,
+                                padding: '12px 14px',
+                            }}>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: '#E65100', marginBottom: 4 }}>
+                                    {t('fert_stale_title')}
+                                </div>
+                                <div style={{ fontSize: 12, color: '#5D4037', lineHeight: 1.5 }}>
+                                    {isStaleStage
+                                        ? t('fert_stale_stage', { stage: currentStage.stageName })
+                                        : t('fert_stale_soil')}
+                                </div>
+                            </div>
+                        )}
+
                         {/* NPK summary */}
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
                             {[
@@ -166,6 +212,40 @@ export default function FertilizerScreen({ cycleId, navigate }: Props) {
                                 </div>
                             </div>
                         </div>
+
+                        {/* Sulphur soil amendment */}
+                        {sulphurKg > 0 && (
+                            <div style={{
+                                background: '#FFFDE7',
+                                border: '1px solid #FFF176',
+                                borderRadius: 14,
+                                padding: '14px 16px',
+                            }}>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: '#F57F17', marginBottom: 4 }}>
+                                    {t('fert_sulphur_title')}
+                                </div>
+                                <div style={{ fontSize: 12, color: T.text, lineHeight: 1.5 }}>
+                                    {t('fert_sulphur_note', { kg: sulphurKg.toFixed(0) })}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Brackish water advisory */}
+                        {isBrackish && (
+                            <div style={{
+                                background: '#FFF3E0',
+                                border: '1px solid #FFB74D',
+                                borderRadius: 14,
+                                padding: '14px 16px',
+                            }}>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: '#E65100', marginBottom: 4 }}>
+                                    {t('fert_brackish_title')}
+                                </div>
+                                <div style={{ fontSize: 12, color: '#5D4037', lineHeight: 1.5 }}>
+                                    {t('fert_brackish_msg')}
+                                </div>
+                            </div>
+                        )}
 
                         {/* Regenerate */}
                         <div style={{ textAlign: 'center', paddingBottom: 8 }}>

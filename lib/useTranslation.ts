@@ -24,5 +24,5 @@ export function useTranslation() {
         return str;
     }
 
-    return { t, lang, isUrdu: lang === 'ur' };
+    return { t, lang, isUrdu: lang === 'ur' || lang === 'pa' };
 }

@@ -1,9 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from '@/lib/useTranslation';
+
+const API = 'https://aurafarm-production-1691.up.railway.app';
+
+const BRACKISH_SENSITIVE_IDS = new Set(['RICE', 'SUGARCANE', 'MAIZE', 'CHILI']);
 
 const PROVINCES = [
     { id: 'PUNJAB', name: 'Punjab' },
@@ -16,6 +20,14 @@ const CATEGORY_COLORS: Record<string, { bg: string; color: string }> = {
     'Vegetable': { bg: '#E8F5E9', color: '#2E7D32' },
     'Grain': { bg: '#FFF8E1', color: '#F57F17' },
     'Cash Crop': { bg: '#E3F2FD', color: '#1565C0' },
+    'Oilseed': { bg: '#FFF3E0', color: '#E65100' },
+};
+
+const CATEGORY_KEYS: Record<string, string> = {
+    'Vegetable': 'recs_cat_vegetable',
+    'Grain': 'recs_cat_grain',
+    'Cash Crop': 'recs_cat_cash',
+    'Oilseed': 'recs_cat_oilseed',
 };
 
 // province -> valid planting months (1-indexed)
@@ -23,68 +35,108 @@ const CROP_DATA = [
     {
         id: 'TOMATO', name: 'Tomato', urdu: 'ٹماٹر', emoji: '🍅',
         category: 'Vegetable', duration: '90–120 days', yieldPerAcre: '8–15 tons',
-        provinces: { PUNJAB: [2, 3, 7, 8], SINDH: [10, 11, 1, 2], KPK: [3, 4], BALOCHISTAN: [2, 3] },
+        provinces: { PUNJAB: [2, 3, 7, 8, 9], SINDH: [8, 9, 10, 11, 1], KPK: [2, 3, 4, 10], BALOCHISTAN: [3, 4, 8, 9] },
         note: 'High value crop. Requires disease monitoring and regular irrigation.',
+        noteUr: 'اعلیٰ منافع بخش فصل۔ بیماریوں کی نگرانی اور باقاعدہ آبپاشی ضروری ہے۔',
     },
     {
         id: 'WHEAT', name: 'Wheat', urdu: 'گندم', emoji: '🌾',
         category: 'Grain', duration: '120–150 days', yieldPerAcre: '40–55 maunds',
-        provinces: { PUNJAB: [10, 11], SINDH: [10, 11], KPK: [10, 11], BALOCHISTAN: [10, 11] },
-        note: 'Main Rabi crop. Sow after cotton or rice harvest.',
+        provinces: { PUNJAB: [10, 11, 12], SINDH: [10, 11, 12], KPK: [10, 11, 12], BALOCHISTAN: [10, 11, 12] },
+        note: 'Main Rabi staple crop. Optimal sowing Oct–Nov; late varieties up to mid-December.',
+        noteUr: 'ربیع کی اہم ترین فصل۔ بہترین بوائی اکتوبر تا نومبر؛ پچھیتی اقسام وسط دسمبر تک۔',
     },
     {
         id: 'MAIZE', name: 'Maize', urdu: 'مکئی', emoji: '🌽',
         category: 'Grain', duration: '90–110 days', yieldPerAcre: '35–50 maunds',
-        provinces: { PUNJAB: [2, 3, 6, 7], SINDH: [], KPK: [4, 5], BALOCHISTAN: [3, 4] },
-        note: 'Spring and Kharif seasons. Grows well in Punjab and KPK. Needs 500–700mm water.',
+        provinces: { PUNJAB: [2, 3, 6, 7], SINDH: [2, 3, 7], KPK: [4, 5, 7], BALOCHISTAN: [3, 4, 7] },
+        note: 'Spring and Kharif seasons. Needs well-drained soil and 500–700mm quality water.',
+        noteUr: 'بہاریہ اور خریف موسم کی فصل۔ اچھی نکاسی والی زمین اور ۵۰۰–۷۰۰ ملی میٹر میٹھا پانی درکار ہے۔',
     },
     {
         id: 'COTTON', name: 'Cotton', urdu: 'کپاس', emoji: '🪴',
         category: 'Cash Crop', duration: '150–180 days', yieldPerAcre: '25–40 maunds',
-        provinces: { PUNJAB: [4, 5], SINDH: [4, 5], KPK: [], BALOCHISTAN: [] },
-        note: 'Major cash crop of Punjab and Sindh. Requires hot dry climate.',
+        provinces: { PUNJAB: [4, 5], SINDH: [3, 4, 5], KPK: [], BALOCHISTAN: [4, 5] },
+        note: 'Major cash crop of Punjab and Sindh. Thrives in hot climate with moderate salinity tolerance.',
+        noteUr: 'پنجاب اور سندھ کی اہم نقد آور فصل۔ گرم موسم کے لیے موزوں اور درمیانی نمکیات برداشت کرتی ہے۔',
     },
     {
         id: 'WATERMELON', name: 'Watermelon', urdu: 'تربوز', emoji: '🍉',
         category: 'Vegetable', duration: '80–100 days', yieldPerAcre: '8–15 tons',
-        provinces: { PUNJAB: [3, 4], SINDH: [2, 3], KPK: [], BALOCHISTAN: [3, 4, 5] },
-        note: 'Balochistan (Turbat) produces the best watermelons in Pakistan. Thrives in hot dry climate.',
+        provinces: { PUNJAB: [2, 3, 4], SINDH: [1, 2, 3], KPK: [3, 4], BALOCHISTAN: [3, 4, 5] },
+        note: 'Fast summer cash vegetable. Thrives in hot dry climate and sandy-loam soils.',
+        noteUr: 'گرمیوں کی تیز منافع بخش فصل۔ گرم خشک موسم اور ریتلی میرا زمین میں بہترین پیداوار دیتی ہے۔',
     },
     {
         id: 'RICE', name: 'Rice', urdu: 'چاول', emoji: '🌾',
         category: 'Grain', duration: '120–150 days', yieldPerAcre: '25–40 maunds',
-        provinces: { PUNJAB: [6, 7], SINDH: [6, 7], KPK: [5, 6], BALOCHISTAN: [] },
-        note: 'Kharif season. High water requirement — suited to canal-irrigated areas.',
+        provinces: { PUNJAB: [6, 7], SINDH: [6, 7], KPK: [5, 6], BALOCHISTAN: [6] },
+        note: 'Kharif crop with high water requirement — suited strictly to canal-irrigated belts.',
+        noteUr: 'خریف کی زیادہ پانی مانگنے والی فصل — صرف نہری پانی والے علاقوں کے لیے موزوں۔',
     },
     {
         id: 'POTATO', name: 'Potato', urdu: 'آلو', emoji: '🥔',
         category: 'Vegetable', duration: '70–100 days', yieldPerAcre: '6–10 tons',
-        provinces: { PUNJAB: [10, 11, 1, 2], SINDH: [11, 12], KPK: [2, 3], BALOCHISTAN: [1, 2] },
-        note: 'Cool weather crop. Two seasons possible in Punjab plains.',
+        provinces: { PUNJAB: [9, 10, 11, 1, 2], SINDH: [10, 11, 12], KPK: [1, 2, 3, 9], BALOCHISTAN: [1, 2, 3] },
+        note: 'Cool-weather high-yield tuber. Autumn and spring crops possible across Punjab and KPK.',
+        noteUr: 'ٹھنڈے موسم کی زیادہ پیداوار دینے والی فصل۔ پنجاب اور خیبر پختونخوا میں خزاں اور بہار دونوں موسموں میں کاشت ممکن۔',
     },
     {
         id: 'ONION', name: 'Onion', urdu: 'پیاز', emoji: '🧅',
         category: 'Vegetable', duration: '100–120 days', yieldPerAcre: '5–8 tons',
-        provinces: { PUNJAB: [10, 11], SINDH: [10, 11, 12], KPK: [3, 4], BALOCHISTAN: [10, 11] },
-        note: 'High market demand. Good storage life. Important Rabi crop.',
+        provinces: { PUNJAB: [10, 11, 12], SINDH: [9, 10, 11, 12], KPK: [3, 4, 10, 11], BALOCHISTAN: [9, 10, 11] },
+        note: 'High market demand with good storage life. Key Rabi crop across Sindh, Balochistan, and Punjab.',
+        noteUr: 'منڈی میں زیادہ مانگ اور ذخیرہ کرنے کی اچھی صلاحیت۔ سندھ، بلوچستان اور پنجاب کی اہم فصل۔',
     },
     {
         id: 'CHILI', name: 'Chili', urdu: 'مرچ', emoji: '🌶️',
         category: 'Vegetable', duration: '90–120 days', yieldPerAcre: '3–6 tons',
-        provinces: { PUNJAB: [2, 3], SINDH: [1, 2], KPK: [], BALOCHISTAN: [] },
-        note: 'High value spice crop. Requires warm weather and well-drained soil.',
+        provinces: { PUNJAB: [2, 3], SINDH: [1, 2, 8], KPK: [3, 4], BALOCHISTAN: [3, 4] },
+        note: 'High-value spice crop (Kunri/Sindh belt). Needs warm weather, good drainage, and low-salinity water.',
+        noteUr: 'اعلیٰ قیمت مصالحہ فصل۔ گرم موسم، بہترین نکاسی آب اور کم نمکیات والا پانی ضروری ہے۔',
     },
     {
         id: 'SUGARCANE', name: 'Sugarcane', urdu: 'گنا', emoji: '🎋',
         category: 'Cash Crop', duration: '12–14 months', yieldPerAcre: '40–60 tons',
-        provinces: { PUNJAB: [2, 3], SINDH: [1, 2], KPK: [2, 3], BALOCHISTAN: [] },
-        note: 'Long duration, very high water use. Guaranteed mill purchase in Punjab.',
+        provinces: { PUNJAB: [2, 3, 9], SINDH: [1, 2, 9, 10], KPK: [2, 3, 9], BALOCHISTAN: [] },
+        note: 'Spring (Feb–Mar) and autumn (Sep) planting. Very high water requirement with mill purchase support.',
+        noteUr: 'بہاریہ (فروری–مارچ) اور ستمبر کاشت۔ بہت زیادہ میٹھے پانی کی ضرورت اور شوگر مل خریداری کی سہولت۔',
+    },
+    {
+        id: 'MUSTARD', name: 'Mustard / Canola', urdu: 'سرسوں / کینولا', emoji: '🌼',
+        category: 'Oilseed', duration: '110–130 days', yieldPerAcre: '18–28 maunds',
+        provinces: { PUNJAB: [9, 10, 11], SINDH: [9, 10, 11], KPK: [9, 10, 11], BALOCHISTAN: [9, 10, 11] },
+        note: 'Low-water, salt-tolerant Rabi oilseed crop. Ideal rotation crop on tubewell or rainfed land.',
+        noteUr: 'کم پانی اور نمکیات برداشت کرنے والی ربیع تیلدار فصل۔ ٹیوب ویل اور بارانی زمین کے لیے بہترین۔',
+    },
+    {
+        id: 'OKRA', name: 'Okra (Bhindi)', urdu: 'بھنڈی', emoji: '🌿',
+        category: 'Vegetable', duration: '60–90 days', yieldPerAcre: '4–7 tons',
+        provinces: { PUNJAB: [2, 3, 4, 5, 6, 7], SINDH: [2, 3, 4, 5, 6, 7], KPK: [3, 4, 5, 6, 7, 8], BALOCHISTAN: [3, 4, 5, 6, 7] },
+        note: 'Heat-tolerant fast-picking summer vegetable providing steady cash flow every 2–3 days.',
+        noteUr: 'گرمی برداشت کرنے والی تیز تڑائی کی سبزی جو ہر ۲–۳ دن بعد مسلسل نقد آمدنی دیتی ہے۔',
+    },
+    {
+        id: 'SUNFLOWER', name: 'Sunflower', urdu: 'سورج مکھی', emoji: '🌻',
+        category: 'Oilseed', duration: '95–115 days', yieldPerAcre: '22–32 maunds',
+        provinces: { PUNJAB: [1, 2, 8], SINDH: [1, 2, 8], KPK: [1, 2, 8], BALOCHISTAN: [1, 2, 8] },
+        note: 'Short-duration spring and late-summer oilseed with moderate drought and salinity tolerance.',
+        noteUr: 'مختصر مدت کی بہاریہ اور اگست تیلدار فصل جو کم پانی اور درمیانی نمکیات برداشت کر لیتی ہے۔',
     },
 ];
 
-function CropCard({ crop, muted = false }: { crop: any; muted?: boolean }) {
-    const { t } = useTranslation();
+function CropCard({
+    crop,
+    muted = false,
+    showBrackishWarning = false,
+}: {
+    crop: any;
+    muted?: boolean;
+    showBrackishWarning?: boolean;
+}) {
+    const { t, isUrdu } = useTranslation();
     const catStyle = CATEGORY_COLORS[crop.category] || { bg: T.surface, color: T.muted };
+    const catLabel = t(CATEGORY_KEYS[crop.category] || crop.category);
 
     return (
         <div style={{
@@ -98,17 +150,17 @@ function CropCard({ crop, muted = false }: { crop: any; muted?: boolean }) {
                 <div>
                     <div style={{ fontSize: 18, fontWeight: 700, color: T.text }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                            <Icon name="crop" size={18} color={T.green700} /> {crop.name}
+                            <Icon name="crop" size={18} color={T.green700} /> {isUrdu ? crop.urdu : crop.name}
                         </span>
                     </div>
-                    <div style={{ fontSize: 13, color: T.muted, marginTop: 2 }}>{crop.urdu}</div>
+                    <div style={{ fontSize: 13, color: T.muted, marginTop: 2 }}>{isUrdu ? crop.name : crop.urdu}</div>
                 </div>
                 <span style={{
                     background: catStyle.bg, color: catStyle.color,
                     fontSize: 11, fontWeight: 600,
                     padding: '4px 10px', borderRadius: 8,
                 }}>
-                    {crop.category}
+                    {catLabel}
                 </span>
             </div>
 
@@ -123,11 +175,27 @@ function CropCard({ crop, muted = false }: { crop: any; muted?: boolean }) {
                 </div>
             </div>
 
+            {showBrackishWarning && (
+                <div style={{
+                    background: '#FFF3E0',
+                    border: '1px solid #FFB74D',
+                    color: '#E65100',
+                    borderRadius: 10,
+                    padding: '8px 10px',
+                    marginTop: 10,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    lineHeight: 1.45,
+                }}>
+                    {t('recs_brackish_warn')}
+                </div>
+            )}
+
             <div style={{
                 marginTop: 12, fontSize: 12, color: T.muted,
                 lineHeight: 1.6, borderTop: `1px solid ${T.border}`, paddingTop: 10,
             }}>
-                {crop.note}
+                {isUrdu ? (crop.noteUr || crop.note) : crop.note}
             </div>
         </div>
     );
@@ -147,6 +215,36 @@ export default function CropRecommendationsScreen({ navigate }: { navigate: (s: 
     const nextMonth = currentMonth === 12 ? 1 : currentMonth + 1;
     const [province, setProvince] = useState(() =>
         normalizeProvinceKey(localStorage.getItem('farmerProvince'))
+    );
+    const [plots, setPlots] = useState<any[]>([]);
+
+    useEffect(() => {
+        const token = localStorage.getItem('token');
+        const farmerId = localStorage.getItem('farmerId');
+        if (!token || !farmerId) return;
+
+        async function loadPlots() {
+            try {
+                const res = await fetch(`${API}/api/farm-plots/farmer/${farmerId}`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) setPlots(data);
+                }
+            } catch {
+                // Ignore network errors — crop recommendations still render offline
+            }
+        }
+        loadPlots();
+    }, []);
+
+    const provincePlots = plots.filter(
+        (p: any) => !p.province || normalizeProvinceKey(p.province) === province
+    );
+    const relevantPlots = provincePlots.length > 0 ? provincePlots : plots;
+    const hasBrackishPlot = relevantPlots.some(
+        (p: any) => p.irrigationSourceId === 'BRACKISH' || Boolean(p.irrigationSource?.mopProhibited)
     );
 
     const recommended = CROP_DATA.filter(crop =>
@@ -211,7 +309,13 @@ export default function CropRecommendationsScreen({ navigate }: { navigate: (s: 
                         {t('recs_none', { province: provinceName })}
                     </div>
                 ) : (
-                    recommended.map(crop => <CropCard key={crop.id} crop={crop} />)
+                    recommended.map(crop => (
+                        <CropCard
+                            key={crop.id}
+                            crop={crop}
+                            showBrackishWarning={hasBrackishPlot && BRACKISH_SENSITIVE_IDS.has(crop.id)}
+                        />
+                    ))
                 )}
 
                 {/* Upcoming next month */}
@@ -220,7 +324,14 @@ export default function CropRecommendationsScreen({ navigate }: { navigate: (s: 
                         <div style={{ fontSize: 14, fontWeight: 600, color: T.text, marginTop: 4 }}>
                             {t('recs_coming', { month: nextMonthName })}
                         </div>
-                        {upcoming.map(crop => <CropCard key={crop.id} crop={crop} muted />)}
+                        {upcoming.map(crop => (
+                            <CropCard
+                                key={crop.id}
+                                crop={crop}
+                                muted
+                                showBrackishWarning={hasBrackishPlot && BRACKISH_SENSITIVE_IDS.has(crop.id)}
+                            />
+                        ))}
                     </>
                 )}
 
