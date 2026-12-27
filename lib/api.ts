@@ -1,5 +1,5 @@
 export const API = (
-    process.env.NEXT_PUBLIC_API_URL || 'https://aurafarm-production-1691.up.railway.app'
+    process.env.NEXT_PUBLIC_API_URL || 'https://aurafarm-p43q.onrender.com'
 ).replace(/\/+$/, '');
 
 const BASE = API;
