@@ -1,5 +1,11 @@
+const rawEnvUrl = (process.env.NEXT_PUBLIC_API_URL || '').trim();
+const validEnvUrl =
+    rawEnvUrl && !rawEnvUrl.includes('aurafarm-production-1691.up.railway.app')
+        ? rawEnvUrl
+        : '';
+
 export const API = (
-    process.env.NEXT_PUBLIC_API_URL || 'https://aurafarm-p43q.onrender.com'
+    validEnvUrl || 'https://aurafarm-p43q.onrender.com'
 ).replace(/\/+$/, '');
 
 const BASE = API;
