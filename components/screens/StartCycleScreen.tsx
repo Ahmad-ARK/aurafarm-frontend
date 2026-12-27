@@ -14,13 +14,24 @@ const SEASONAL_WINDOWS: Record<string, number[]> = {
     TUNNEL_ADVANCED: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12], // almost year-round
 };
 
+// Region-specific open-field transplant months (1-indexed)
+const REGION_OPEN_FIELD_WINDOWS: Record<string, number[]> = {
+    'PUN-PLAINS': [2, 3, 7, 8, 9],
+    'SND-COASTAL': [8, 9, 10, 11],
+    'SND-UPPER': [8, 9, 10, 11],
+    'BAL-UPLANDS': [3, 4, 8, 9],
+    'KPK-VALLEY': [2, 3, 4, 10, 11],
+};
+
 function getSeasonalWarning(
     farmingTypeId: string,
+    regionId: string | undefined,
     month: number,
     tFn: (k: string, v?: Record<string, string | number>) => string,
 ): { message: string; suggestion: string } | null {
     if (!farmingTypeId || !month) return null;
-    const windows = SEASONAL_WINDOWS[farmingTypeId];
+    const openMonths = (regionId && REGION_OPEN_FIELD_WINDOWS[regionId]) || SEASONAL_WINDOWS.OPEN_FIELD;
+    const windows = farmingTypeId === 'OPEN_FIELD' ? openMonths : SEASONAL_WINDOWS[farmingTypeId];
     if (!windows || windows.includes(month)) return null;
 
     const monthName = (m: number) => tFn(`month_${m}`);
@@ -109,7 +120,9 @@ export default function StartCycleScreen({ navigate, plotId }: { navigate: (s: s
 
     // Off-season check
     const transplantMonth = transplantDate ? new Date(transplantDate).getMonth() + 1 : 0;
-    const seasonalWarning = transplantDate ? getSeasonalWarning(farmingTypeId, transplantMonth, t) : null;
+    const seasonalWarning = transplantDate
+        ? getSeasonalWarning(farmingTypeId, selectedPlotObj?.regionId, transplantMonth, t)
+        : null;
 
     return (
         <div style={{ flex: 1, overflowY: 'auto' }}>

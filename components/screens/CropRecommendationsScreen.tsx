@@ -133,12 +133,20 @@ function CropCard({ crop, muted = false }: { crop: any; muted?: boolean }) {
     );
 }
 
+function normalizeProvinceKey(raw: string | null): string {
+    const p = (raw || '').trim().toUpperCase();
+    if (p.includes('SINDH')) return 'SINDH';
+    if (p.includes('BALOCHISTAN')) return 'BALOCHISTAN';
+    if (p.includes('KPK') || p.includes('KHYBER')) return 'KPK';
+    return 'PUNJAB';
+}
+
 export default function CropRecommendationsScreen({ navigate }: { navigate: (s: string) => void }) {
     const { t } = useTranslation();
     const currentMonth = new Date().getMonth() + 1;
     const nextMonth = currentMonth === 12 ? 1 : currentMonth + 1;
-    const [province, setProvince] = useState(
-        localStorage.getItem('farmerProvince') || 'PUNJAB'
+    const [province, setProvince] = useState(() =>
+        normalizeProvinceKey(localStorage.getItem('farmerProvince'))
     );
 
     const recommended = CROP_DATA.filter(crop =>
