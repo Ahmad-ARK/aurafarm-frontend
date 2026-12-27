@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from '@/lib/useTranslation';
-
-const API = 'https://aurafarm-production-1691.up.railway.app';
+import { API } from '@/lib/api';
 
 function getWeatherIconName(tempMax: number, rainfall: number, humidity: number): string {
     if (rainfall > 5) return 'cloudRain';

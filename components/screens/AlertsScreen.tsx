@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from "@/lib/useTranslation";
-
-const API = 'https://aurafarm-production-1691.up.railway.app';
+import { API } from "@/lib/api";
 
 const LEVEL_COLORS: Record<string, { bg: string; text: string; border: string }> = {
     CRITICAL: { bg: '#FFEBEE', text: '#C62828', border: '#EF9A9A' },

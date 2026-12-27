@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import { T } from '@/lib/tokens';
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from "@/lib/useTranslation";
-
-const API = 'https://aurafarm-production-1691.up.railway.app';
+import { API } from "@/lib/api";
 
 // Valid transplant months (1-indexed) per farming type — Pakistan tomato seasons
 const SEASONAL_WINDOWS: Record<string, number[]> = {
@@ -60,6 +59,7 @@ export default function StartCycleScreen({ navigate, plotId }: { navigate: (s: s
     const [npkTier, setNpkTier] = useState('TOMATO_COMMERCIAL');
     const [transplantDate, setTransplantDate] = useState('');
     const [previousCrop, setPreviousCrop] = useState('');
+    const [stubbleIncorporated, setStubbleIncorporated] = useState(true);
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -103,6 +103,7 @@ export default function StartCycleScreen({ navigate, plotId }: { navigate: (s: s
                 npkTierId: npkTier,
                 transplantDate: transplantDate,
                 previousCropId: previousCrop || undefined,
+                stubbleIncorporated: previousCrop && previousCrop !== 'FALLOW' ? stubbleIncorporated : undefined,
             }),
         });
         const data = await res.json();
@@ -265,9 +266,57 @@ export default function StartCycleScreen({ navigate, plotId }: { navigate: (s: s
                         <option value="WHEAT">{t('cycle_wheat')}</option>
                         <option value="MAIZE">{t('cycle_maize')}</option>
                         <option value="COTTON">{t('cycle_cotton')}</option>
+                        <option value="RICE">{t('cycle_rice')}</option>
+                        <option value="SOLANACEOUS">{t('cycle_solanaceous')}</option>
                         <option value="LEGUME">{t('cycle_legume')}</option>
                         <option value="FALLOW">{t('cycle_fallow')}</option>
                     </select>
+
+                    {previousCrop && previousCrop !== 'FALLOW' && (
+                        <label style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: 10,
+                            background: T.surface,
+                            border: `1px solid ${T.border}`,
+                            borderRadius: 12,
+                            padding: '10px 12px',
+                            cursor: 'pointer',
+                            marginTop: 4,
+                        }}>
+                            <input
+                                type="checkbox"
+                                checked={stubbleIncorporated}
+                                onChange={e => setStubbleIncorporated(e.target.checked)}
+                                style={{ marginTop: 3, width: 16, height: 16, accentColor: T.green800 }}
+                            />
+                            <span>
+                                <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: T.text }}>
+                                    {t('cycle_stubble_label')}
+                                </span>
+                                <span style={{ display: 'block', fontSize: 11, color: T.muted, marginTop: 2 }}>
+                                    {t('cycle_stubble_hint')}
+                                </span>
+                            </span>
+                        </label>
+                    )}
+
+                    {previousCrop === 'SOLANACEOUS' && (
+                        <div style={{
+                            background: '#FFF3E0',
+                            border: '1px solid #FFB74D',
+                            borderRadius: 12,
+                            padding: '12px 14px',
+                            marginTop: 4,
+                        }}>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: '#E65100', marginBottom: 4 }}>
+                                {t('cycle_solan_title')}
+                            </div>
+                            <div style={{ fontSize: 12, color: '#BF360C', lineHeight: 1.55 }}>
+                                {t('cycle_solan_msg')}
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Start button */}

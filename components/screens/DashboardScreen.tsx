@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { T } from "@/lib/tokens";
 import Icon from '@/components/ui/Icon';
 import { useTranslation } from "@/lib/useTranslation";
+import { API } from "@/lib/api";
 
 export default function DashboardScreen({ navigate }: { navigate: (s: string, data?: { cycleId?: string }) => void }) {
     const { t } = useTranslation();
@@ -16,7 +17,7 @@ export default function DashboardScreen({ navigate }: { navigate: (s: string, da
 
     useEffect(() => {
         async function loadCycles() {
-            const res = await fetch('https://aurafarm-production-1691.up.railway.app/api/crop-cycles/active', {
+            const res = await fetch(`${API}/api/crop-cycles/active`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             const data = await res.json();
@@ -29,14 +30,14 @@ export default function DashboardScreen({ navigate }: { navigate: (s: string, da
         async function loadWeather() {
             const farmerId = localStorage.getItem('farmerId') || '';
             const plotsRes = await fetch(
-                `https://aurafarm-production-1691.up.railway.app/api/farm-plots/farmer/${farmerId}`,
+                `${API}/api/farm-plots/farmer/${farmerId}`,
                 { headers: { Authorization: `Bearer ${token}` } }
             );
             const plots = await plotsRes.json();
             if (!plotsRes.ok || plots.length === 0) return;
 
             const weatherRes = await fetch(
-                `https://aurafarm-production-1691.up.railway.app/api/weather?lat=${plots[0].latitude}&lng=${plots[0].longitude}`,
+                `${API}/api/weather?lat=${plots[0].latitude}&lng=${plots[0].longitude}`,
                 { headers: { Authorization: `Bearer ${token}` } }
             );
             const data = await weatherRes.json();
